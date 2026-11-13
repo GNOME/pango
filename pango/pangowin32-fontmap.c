@@ -1259,11 +1259,17 @@ pango_win32_insert_font (PangoWin32FontMap *win32fontmap,
    * each PostScript glyph name to Unicode character. Oh well.
    */
   if (lfp->lfCharSet == SYMBOL_CHARSET)
-    return;
+    {
+      if (dwrite_font != NULL)
+        pangowin32_release_com_obj (dwrite_font);
+      return;
+    }
 
   if (g_hash_table_lookup (win32fontmap->fonts, lfp))
     {
       PING (("already have it"));
+      if (dwrite_font != NULL)
+        pangowin32_release_com_obj (dwrite_font);
       return;
     }
 
