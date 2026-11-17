@@ -1600,6 +1600,34 @@ pango_attr_width_new (PangoWidth width)
   return pango_attr_int_new (&klass, (int) width);
 }
 
+/**
+ * pango_attr_skip_ink_new:
+ * @skip_ink: the skip-ink policy
+ *
+ * Create a new attribute to control ink skipping for
+ * underlines and overlines.
+ *
+ * See [CSS text-decoration-skip-ink](https://www.w3.org/TR/css-text-decor-4/#text-decoration-skip-ink-property)
+ *
+ * Return value: (transfer full): the newly allocated
+ *   `PangoAttribute`, which should be freed with
+ *   [method@Pango.Attribute.destroy]
+ *
+ * Since: 1.59
+ */
+PangoAttribute *
+pango_attr_skip_ink_new (PangoSkipInk skip_ink)
+{
+  static const PangoAttrClass klass = {
+    PANGO_ATTR_SKIP_INK,
+    pango_attr_int_copy,
+    pango_attr_int_destroy,
+    pango_attr_int_equal
+  };
+
+  return pango_attr_int_new (&klass, (int) skip_ink);
+}
+
 /* }}} */
 /* {{{ Binding helpers */
 
@@ -1645,6 +1673,7 @@ pango_attribute_as_int (PangoAttribute *attr)
     case PANGO_ATTR_SENTENCE:
     case PANGO_ATTR_BASELINE_SHIFT:
     case PANGO_ATTR_FONT_SCALE:
+    case PANGO_ATTR_SKIP_INK:
       return (PangoAttrInt *)attr;
 
     default:
@@ -2632,6 +2661,7 @@ get_attr_value_type (PangoAttrType type)
     case PANGO_ATTR_BASELINE_SHIFT: return PANGO_TYPE_BASELINE_SHIFT;
     case PANGO_ATTR_FONT_SCALE: return PANGO_TYPE_FONT_SCALE;
     case PANGO_ATTR_TEXT_TRANSFORM: return PANGO_TYPE_TEXT_TRANSFORM;
+    case PANGO_ATTR_SKIP_INK: return PANGO_TYPE_SKIP_INK;
     default: return G_TYPE_INVALID;
     }
 }
@@ -2683,7 +2713,8 @@ attr_print (GString        *str,
       attr->klass->type == PANGO_ATTR_OVERLINE ||
       attr->klass->type == PANGO_ATTR_BASELINE_SHIFT ||
       attr->klass->type == PANGO_ATTR_FONT_SCALE ||
-      attr->klass->type == PANGO_ATTR_TEXT_TRANSFORM)
+      attr->klass->type == PANGO_ATTR_TEXT_TRANSFORM ||
+      attr->klass->type == PANGO_ATTR_SKIP_INK)
     append_enum_value (str, get_attr_value_type (attr->klass->type), ((PangoAttrInt *)attr)->value);
   else if (attr->klass->type == PANGO_ATTR_STRIKETHROUGH ||
            attr->klass->type == PANGO_ATTR_ALLOW_BREAKS ||
@@ -3182,6 +3213,10 @@ pango_attr_list_from_string (const char *text)
 
         case PANGO_ATTR_FONT_SCALE:
           ENUM_ATTR(font_scale, PangoFontScale, PANGO_FONT_SCALE_NONE, PANGO_FONT_SCALE_SMALL_CAPS);
+          break;
+
+        case PANGO_ATTR_SKIP_INK:
+          ENUM_ATTR(skip_ink, PangoSkipInk, PANGO_SKIP_INK_NONE, PANGO_SKIP_INK_ALL);
           break;
 
         default:

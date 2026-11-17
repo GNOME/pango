@@ -530,11 +530,51 @@ generate_font_map (void)
   return map;
 }
 
+static void
+test_serialize_skip_ink (void)
+{
+  PangoContext *context = pango_font_map_create_context (pango_cairo_font_map_get_default ());
+  PangoLayout *layout = pango_layout_new (context);
+  PangoLayout *copy;
+  PangoAttrList *attrs;
+  GBytes *bytes;
+  GError *error = NULL;
+
+  pango_layout_set_text (layout, "AgypA", -1);
+
+  for (PangoSkipInk mode = PANGO_SKIP_INK_NONE; mode <= PANGO_SKIP_INK_ALL; mode++)
+    {
+      PangoAttrIterator *iter;
+
+      attrs = pango_attr_list_new ();
+      pango_attr_list_insert (attrs, pango_attr_skip_ink_new (mode));
+      pango_layout_set_attributes (layout, attrs);
+      pango_attr_list_unref (attrs);
+
+      bytes = pango_layout_serialize (layout, PANGO_LAYOUT_SERIALIZE_DEFAULT);
+      copy = pango_layout_deserialize (context, bytes, PANGO_LAYOUT_DESERIALIZE_DEFAULT, &error);
+      g_assert_no_error (error);
+      g_assert_nonnull (copy);
+
+      attrs = pango_layout_get_attributes (copy);
+      g_assert_nonnull (attrs);
+      iter = pango_attr_list_get_iterator (attrs);
+      g_assert_nonnull (pango_attr_iterator_get (iter, PANGO_ATTR_SKIP_INK));
+      g_assert_cmpint (((PangoAttrInt *)pango_attr_iterator_get (iter, PANGO_ATTR_SKIP_INK))->value, ==, mode);
+      pango_attr_iterator_destroy (iter);
+
+      g_object_unref (copy);
+      g_bytes_unref (bytes);
+    }
+
+  g_object_unref (layout);
+  g_object_unref (context);
+}
+
 int
 main (int argc, char *argv[])
 {
   g_test_init (&argc, &argv, NULL);
-
   g_test_add_func ("/serialize/attr-list", test_serialize_attr_list);
   g_test_add_func ("/serialize/tab-array", test_serialize_tab_array);
   g_test_add_func ("/serialize/font", test_serialize_font);
@@ -543,6 +583,7 @@ main (int argc, char *argv[])
   g_test_add_func ("/serialize/layout/context", test_serialize_layout_context);
   g_test_add_func ("/serialize/layout/invalid", test_serialize_layout_invalid);
   g_test_add_func ("/serialize/layout/shape-flags", test_serialize_shape_flags);
+  g_test_add_func ("/serialize/skip-ink", test_serialize_skip_ink);
 
   return g_test_run ();
 }
