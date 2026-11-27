@@ -222,8 +222,11 @@ pango_win32_dwrite_font_map_add_collection (PangoWin32FontMap     *map,
               if (SUCCEEDED (hr))
                 pango_win32_insert_font (map, &lfw, font, FALSE);
               else
-                g_warning ("GDIInterop::ConvertFontToLOGFONT failed with error code %x\n",
-                           (unsigned)hr);
+                {
+                  g_warning ("GDIInterop::ConvertFontToLOGFONT failed with error code %x\n",
+                             (unsigned)hr);
+                  font->Release ();
+                }
             }
           else
             {
