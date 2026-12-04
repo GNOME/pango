@@ -3319,24 +3319,22 @@ pango_fc_face_list_sizes (PangoFontFace  *face,
 
       g_array_sort (size_array, compare_ints);
 
-      if (size_array->len == 0)
-	{
-	  *n_sizes = 0;
-	  if (sizes)
-	    *sizes = NULL;
-	  g_array_free (size_array, TRUE);
-	}
+      if (size_array->len > 0)
+        {
+          gsize len;
+
+          if (sizes)
+            *sizes = g_array_steal (size_array, &len);
+          *n_sizes = len;
+        }
       else
-	{
-	  *n_sizes = size_array->len;
-	  if (sizes)
-	    {
-	      *sizes = (int *) size_array->data;
-	      g_array_free (size_array, FALSE);
-	    }
-	  else
-	    g_array_free (size_array, TRUE);
-	}
+        {
+          if (sizes)
+            *sizes = NULL;
+          *n_sizes = 0;
+        }
+
+      g_array_free (size_array, TRUE);
 
       FcFontSetDestroy (fontset);
     }
