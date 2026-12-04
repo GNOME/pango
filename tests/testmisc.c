@@ -993,6 +993,46 @@ test_attr_break_out_of_bounds (void)
   g_free (log_attrs);
 }
 
+/* https://gitlab.gnome.org/GNOME/pango/-/issues/902 */
+static void
+test_feature_buffer_overflow (void)
+{
+  PangoFontMap *fontmap;
+  PangoContext *context;
+  PangoLayout *layout;
+  PangoAttrList *attrs;
+  PangoAttribute *attr;
+
+  fontmap = pango_cairo_font_map_new ();
+  context = pango_font_map_create_context (fontmap);
+  layout = pango_layout_new (context);
+
+  pango_layout_set_text (layout, "Hello", -1);
+
+  attrs = pango_attr_list_new ();
+
+  attr = pango_attr_font_features_new (
+      "kern=1,liga=1,clig=1,dlig=1,hlig=1,"
+      "smcp=1,pcap=1,c2sc=1,c2pc=1,unic=1,"
+      "cpsp=1,case=1,calt=1,swsh=1,hist=1,"
+      "salt=1,nalt=1,ruby=1,ss01=1,ss02=1,"
+      "ss03=1,ss04=1,ss05=1,ss06=1,ss07=1,"
+      "ss08=1,ss09=1,ss10=1,ss11=1,ss12=1");
+  pango_attr_list_insert (attrs, attr);
+
+  attr = pango_attr_letter_spacing_new (PANGO_SCALE);
+  pango_attr_list_insert (attrs, attr);
+
+  pango_layout_set_attributes (layout, attrs);
+  pango_attr_list_unref (attrs);
+
+  pango_layout_get_extents (layout, NULL, NULL);
+
+  g_object_unref (layout);
+  g_object_unref (context);
+  g_object_unref (fontmap);
+}
+
 int
 main (int argc, char *argv[])
 {
@@ -1030,6 +1070,7 @@ main (int argc, char *argv[])
   g_test_add_func ("/itemize/small-caps-crash", test_small_caps_crash);
   g_test_add_func ("/shape/fragment-flags", test_shape_fragment_flags);
   g_test_add_func ("/break/attr-out-of-bounds", test_attr_break_out_of_bounds);
+  g_test_add_func ("/shape/feature-buffer-overflow", test_feature_buffer_overflow);
 
   return g_test_run ();
 }
