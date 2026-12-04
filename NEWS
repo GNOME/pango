@@ -1,3 +1,28 @@
+Overview of changes in 1.58.3, 04-12-2026
+=========================================
+
+* Bugs fixed:
+  - #900 Build fails with clang 23: -Werror=unused-but-set-variable now includes
+    -Wunused-but-set-global (Matthias Clasen)
+  - #901 (AISLE-2026-0117-00021) Unvalidated attribute byte ranges can drive
+    out-of-bounds log attribute writes (Matthias Clasen)
+  - #902 (AISLE-2026-0117-00017) Letter-spacing attributes can overflow the
+    fixed HarfBuzz feature buffer during shaping (Matthias Clasen)
+  - #904 Text drawn with a foreground-alpha attribute through PangoCairo in a
+    GtkDrawingArea makes GtkLabels in other windows render blank (Matthias
+    Clasen)
+  - #906 PangoRenderComponent has same bit used twice
+  - #907 pango_parse_stretch() reads uninitialised width when parsing fails
+  - !919 Update expected test results
+  - !921 Don't build fribidi docs in ci
+  - !922 Stop using G_GNUC_CONST in _get_type functions
+  - !924 layout: Use romn baseline horizontally
+  - !925 Pin subprojects
+  - !926 build: Pull in fontconfig dep fixes
+  - !930 attributes: Describe AttrIterator copy and free functions
+  - !932 More alpha trouble
+  - !933 layout: avoid repeated work when wrapping large layouts
+
 Overview of changes in 1.58.2, 05-08-2026
 =========================================
 
