@@ -2116,6 +2116,8 @@ handle_allow_breaks (const char    *text,
 
           start = attr->start_index;
           end = attr->end_index;
+          if (start >= offset + length || end <= offset)
+            continue;
           if (start < offset)
             start_pos = 0;
           else
@@ -2166,6 +2168,8 @@ handle_words (const char    *text,
 
       start = attr->start_index;
       end = attr->end_index;
+      if (start >= offset + length || end <= offset)
+        continue;
       if (start < offset)
         start_pos = 0;
       else
@@ -2271,6 +2275,8 @@ handle_sentences (const char    *text,
 
       start = attr->start_index;
       end = attr->end_index;
+      if (start >= offset + length || end <= offset)
+        continue;
       if (start < offset)
         start_pos = 0;
       else
@@ -2357,6 +2363,8 @@ handle_hyphens (const char    *text,
         int pos;
 
         pango_attr_iterator_range (&iter, &start, &end);
+        if (start >= offset + length || end <= offset)
+          continue;
         if (start < offset)
           start_pos = 0;
         else
