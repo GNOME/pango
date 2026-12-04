@@ -879,6 +879,33 @@ test_small_caps_crash (void)
   g_object_unref (fontmap);
 }
 
+/* https://gitlab.gnome.org/GNOME/pango/-/issues/901 */
+static void
+test_attr_break_out_of_bounds (void)
+{
+  const char *text = "Hi";
+  int length = strlen (text);
+  int n_chars = g_utf8_strlen (text, length);
+  PangoLogAttr *log_attrs;
+  PangoAttrList *attrs;
+  PangoAttribute *attr;
+
+  log_attrs = g_new0 (PangoLogAttr, n_chars + 1);
+  pango_default_break (text, length, NULL, log_attrs, n_chars + 1);
+
+  attrs = pango_attr_list_new ();
+
+  attr = pango_attr_sentence_new ();
+  attr->start_index = 100;
+  attr->end_index = 200;
+  pango_attr_list_insert (attrs, attr);
+
+  pango_attr_break (text, length, attrs, 0, log_attrs, n_chars + 1);
+
+  pango_attr_list_unref (attrs);
+  g_free (log_attrs);
+}
+
 int
 main (int argc, char *argv[])
 {
@@ -914,6 +941,7 @@ main (int argc, char *argv[])
   g_test_add_func ("/layout/wrap-char", test_wrap_char);
   g_test_add_func ("/matrix/transform-rectangle", test_transform_rectangle);
   g_test_add_func ("/itemize/small-caps-crash", test_small_caps_crash);
+  g_test_add_func ("/break/attr-out-of-bounds", test_attr_break_out_of_bounds);
 
   return g_test_run ();
 }
