@@ -220,6 +220,11 @@ text_transform
   'none', 'lowercase', 'uppercase' or 'capitalize'. Support for text transformation
   was added in Pango 1.50.
 
+skip_ink
+: Controls whether underlines and overlines skip over glyph ink. The values
+  can be 'none', 'auto' or 'all'. With 'auto', ink skipping is disabled for CJK
+  scripts. Available since Pango 1.59.
+
 segment
 : Overrides word or sentence boundaries. The value can be 'word' or 'sentence',
   to indicate that the span should be treated as a single word or sentence.

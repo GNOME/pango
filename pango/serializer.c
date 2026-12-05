@@ -87,6 +87,13 @@ static const char *overline_names[] = {
   NULL
 };
 
+static const char *skip_ink_names[] = {
+  "none",
+  "auto",
+  "all",
+  NULL
+};
+
 static const char *gravity_names[] = {
   "south",
   "east",
@@ -236,6 +243,7 @@ static const char *attr_type_names[] = {
   "baseline-shift",
   "font-scale",
   "width",
+  "skip-ink",
   NULL
 };
 
@@ -370,6 +378,10 @@ add_attribute (GtkJsonPrinter *printer,
 
     case PANGO_ATTR_FONT_SCALE:
       gtk_json_printer_add_string (printer, "value", font_scale_names[((PangoAttrInt*)attr)->value]);
+      break;
+
+    case PANGO_ATTR_SKIP_INK:
+      gtk_json_printer_add_string (printer, "value", skip_ink_names[((PangoAttrInt*)attr)->value]);
       break;
 
     case PANGO_ATTR_WEIGHT:
@@ -1136,6 +1148,10 @@ attr_for_type (GtkJsonParser *parser,
 
     case PANGO_ATTR_FONT_SCALE:
       attr = pango_attr_font_scale_new ((PangoFontScale) parser_select_string (parser, font_scale_names));
+      break;
+
+    case PANGO_ATTR_SKIP_INK:
+      attr = pango_attr_skip_ink_new ((PangoSkipInk) parser_select_string (parser, skip_ink_names));
       break;
     }
 

@@ -1234,6 +1234,7 @@ span_parse_func     (MarkupData            *md G_GNUC_UNUSED,
   const char *text_transform = NULL;
   const char *segment = NULL;
   const char *font_scale = NULL;
+  const char *skip_ink = NULL;
 
   g_markup_parse_context_get_position (context,
 				       &line_number, &char_number);
@@ -1300,6 +1301,7 @@ span_parse_func     (MarkupData            *md G_GNUC_UNUSED,
       case 's':
 	CHECK_ATTRIBUTE (show);
 	CHECK_ATTRIBUTE (size);
+	CHECK_ATTRIBUTE (skip_ink);
 	CHECK_ATTRIBUTE (stretch);
 	CHECK_ATTRIBUTE (strikethrough);
 	CHECK_ATTRIBUTE (strikethrough_color);
@@ -1597,6 +1599,16 @@ span_parse_func     (MarkupData            *md G_GNUC_UNUSED,
 	goto error;
 
       add_attribute (tag, pango_attr_overline_color_new (color.red, color.green, color.blue));
+    }
+
+  if (G_UNLIKELY (skip_ink))
+    {
+      PangoSkipInk si = PANGO_SKIP_INK_NONE;
+
+      if (!span_parse_enum ("skip_ink", skip_ink, PANGO_TYPE_SKIP_INK, (int*)(void*)&si, line_number, error))
+	goto error;
+
+      add_attribute (tag, pango_attr_skip_ink_new (si));
     }
 
   if (G_UNLIKELY (gravity))

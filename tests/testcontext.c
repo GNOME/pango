@@ -140,6 +140,5 @@ main (int argc, char *argv[])
   g_test_add_func ("/context/set-base-gravity", test_set_base_gravity);
   g_test_add_func ("/context/set-gravity-hint", test_set_gravity_hint);
   g_test_add_func ("/context/set-round-glyph-positions", test_set_round_glyph_positions);
-
   return g_test_run ();
 }
