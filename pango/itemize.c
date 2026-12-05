@@ -1708,7 +1708,7 @@ pango_itemize_with_base_dir (PangoContext      *context,
  *
  * Return value: (transfer full) (element-type Pango.Item): newly allocated items in logical order
  *
- * Since: 1.60
+ * Since: 1.59
  */
 GList *
 pango_itemize_with_base_dir_and_embedding_levels (PangoContext      *context,

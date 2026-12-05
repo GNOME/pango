@@ -228,10 +228,6 @@ void                    pango_glyph_string_index_to_x_full      (PangoGlyphStrin
  * @PANGO_SHAPE_NONE: Default value
  * @PANGO_SHAPE_ROUND_POSITIONS: Round glyph positions and widths to whole device units
  *   This option should be set if the target renderer can't do subpixel positioning of glyphs
- * @PANGO_SHAPE_NOT_START_OF_PARAGRAPH: The shaped text is not at the start of
- *   the paragraph. Since 1.60
- * @PANGO_SHAPE_NOT_END_OF_PARAGRAPH: The shaped text is not at the end of the
- *   paragraph. Since 1.60
  *
  * Flags influencing the shaping process.
  *
@@ -239,11 +235,25 @@ void                    pango_glyph_string_index_to_x_full      (PangoGlyphStrin
  *
  * Since: 1.44
  */
+/**
+ * PANGO_SHAPE_NOT_START_OF_PARAGRAPH:
+ *
+ * The shaped text is not at the start of the paragraph.
+ *
+ * Since 1.59
+ */
+/**
+ * PANGO_SHAPE_NOT_END_OF_PARAGRAPH:
+ *
+ * The shaped text is not at the end of the paragraph.
+ *
+ * Since 1.59
+ */
 typedef enum {
   PANGO_SHAPE_NONE            = 0,
   PANGO_SHAPE_ROUND_POSITIONS = 1 << 0,
-  PANGO_SHAPE_NOT_START_OF_PARAGRAPH PANGO_AVAILABLE_ENUMERATOR_IN_1_60 = 1 << 2,
-  PANGO_SHAPE_NOT_END_OF_PARAGRAPH PANGO_AVAILABLE_ENUMERATOR_IN_1_60 = 1 << 3,
+  PANGO_SHAPE_NOT_START_OF_PARAGRAPH PANGO_AVAILABLE_ENUMERATOR_IN_1_59 = 1 << 2,
+  PANGO_SHAPE_NOT_END_OF_PARAGRAPH PANGO_AVAILABLE_ENUMERATOR_IN_1_59 = 1 << 3,
 } PangoShapeFlags;
 
 PANGO_AVAILABLE_IN_ALL

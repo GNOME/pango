@@ -162,7 +162,7 @@ GList *                 pango_itemize_with_base_dir  (PangoContext      *context
                                                       PangoAttrList     *attrs,
                                                       PangoAttrIterator *cached_iter);
 
-PANGO_AVAILABLE_IN_1_60
+PANGO_AVAILABLE_IN_1_59
 GList *                 pango_itemize_with_base_dir_and_embedding_levels
                                                      (PangoContext      *context,
                                                       PangoDirection     base_dir,
