@@ -179,6 +179,14 @@ pango_hb_font_get_nominal_glyphs (hb_font_t            *font,
 {
   PangoHbShapeContext *context = font_data;
   unsigned int done = 0;
+  unsigned int ustride;
+  unsigned int gstride;
+
+  g_assert (unicode_stride % sizeof (hb_codepoint_t) == 0);
+  g_assert (glyph_stride % sizeof (hb_codepoint_t) == 0);
+
+  ustride = unicode_stride / sizeof (hb_codepoint_t);
+  gstride = glyph_stride / sizeof (hb_codepoint_t);
 
   while (done < count)
     {
@@ -189,16 +197,16 @@ pango_hb_font_get_nominal_glyphs (hb_font_t            *font,
                                         first_unicode, unicode_stride,
                                         first_glyph, glyph_stride);
       done += n;
-      first_unicode = (const hb_codepoint_t *) ((const char *) first_unicode + n * unicode_stride);
-      first_glyph = (hb_codepoint_t *) ((char *) first_glyph + n * glyph_stride);
+      first_unicode += n * ustride;
+      first_glyph += n * gstride;
 
       if (done == count ||
           !pango_hb_font_get_nominal_glyph (font, font_data, *first_unicode, first_glyph, user_data))
         break;
 
       done++;
-      first_unicode = (const hb_codepoint_t *) ((const char *) first_unicode + unicode_stride);
-      first_glyph = (hb_codepoint_t *) ((char *) first_glyph + glyph_stride);
+      first_unicode += ustride;
+      first_glyph += gstride;
     }
 
   return done;
@@ -234,6 +242,14 @@ pango_hb_font_get_glyph_h_advances (hb_font_t            *font,
                                     void                 *user_data)
 {
   PangoHbShapeContext *context = font_data;
+  unsigned int gstride;
+  unsigned int astride;
+
+  g_assert (glyph_stride % sizeof (hb_codepoint_t) == 0);
+  g_assert (advance_stride % sizeof (hb_position_t) == 0);
+
+  gstride = glyph_stride / sizeof (hb_codepoint_t);
+  astride = advance_stride / sizeof (hb_position_t);
 
   while (count > 0)
     {
@@ -243,7 +259,7 @@ pango_hb_font_get_glyph_h_advances (hb_font_t            *font,
       while (n < count && !(*glyph & PANGO_GLYPH_UNKNOWN_FLAG))
         {
           n++;
-          glyph = (const hb_codepoint_t *) ((const char *) glyph + glyph_stride);
+          glyph += gstride;
         }
 
       if (n > 0)
@@ -255,8 +271,8 @@ pango_hb_font_get_glyph_h_advances (hb_font_t            *font,
           n = 1;
         }
 
-      first_glyph = (const hb_codepoint_t *) ((const char *) first_glyph + n * glyph_stride);
-      first_advance = (hb_position_t *) ((char *) first_advance + n * advance_stride);
+      first_glyph += n * gstride;
+      first_advance += n * astride;
       count -= n;
     }
 }
