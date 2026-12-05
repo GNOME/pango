@@ -681,27 +681,27 @@ LANGUAGE(
 	)
 LANGUAGE(
 	 zh-cn	/* Chinese Simplified */,
-	 GLASS,
-	 "我能吞下玻璃而不伤身体。"
-	 /* I can eat glass and it doesn't hurt me. */
+	 MISC,
+	 "大鹏一日同风起，抟摇直上九万里。"
+	 /* The roc will one day rise with the wind and soar straight up into the vast sky. */
 	)
 LANGUAGE(
 	 zh-mo	/* Chinese Traditional */,
-	 GLASS,
-	 "我能吞下玻璃而不傷身體。"
-	 /* I can eat glass and it doesn't hurt me. */
+	 MISC,
+	 "大鵬一日同風起，摶搖直上九萬里。"
+	 /* The roc will one day rise with the wind and soar straight up into the vast sky. */
 	)
 LANGUAGE(
 	 zh-sg	/* Chinese Simplified */,
-	 GLASS,
-	 "我能吞下玻璃而不伤身体。"
-	 /* I can eat glass and it doesn't hurt me. */
+	 MISC,
+	 "大鹏一日同风起，抟摇直上九万里。"
+	 /* The roc will one day rise with the wind and soar straight up into the vast sky. */
 	)
 LANGUAGE(
 	 zh-tw	/* Chinese Traditional */,
-	 GLASS,
-	 "我能吞下玻璃而不傷身體。"
-	 /* I can eat glass and it doesn't hurt me. */
+	 MISC,
+	 "大鵬一日同風起，摶搖直上九萬里。"
+	 /* The roc will one day rise with the wind and soar straight up into the vast sky. */
 	)
 LANGUAGE(
 	 zlm	/* Malay */,
