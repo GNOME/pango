@@ -2535,7 +2535,7 @@ pango_attr_list_equal (PangoAttrList *list,
       for (other_attr_index = 0; other_attr_index < other_attrs->len; other_attr_index++)
         {
           PangoAttribute *other_attr = g_ptr_array_index (other_attrs, other_attr_index);
-          guint64 other_attr_bitmask = other_attr_index < 64 ? 1 << other_attr_index : 0;
+          guint64 other_attr_bitmask = other_attr_index < 64 ? 1ull << other_attr_index : 0;
 
           if ((skip_bitmask & other_attr_bitmask) != 0)
             continue;
