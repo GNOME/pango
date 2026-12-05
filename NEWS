@@ -1,3 +1,44 @@
+Overview of changes in 1.59.0, 05-12-2026
+=========================================
+
+* The skip-ink attribute makes the pango renderer skip ascenders and descenders
+  when rendering overlines and underlines
+
+* pango_itemize_with_base_dir_and_embedding_levels allows itemizing slices
+  of a large paragraph
+
+* Bugs fixed:
+  - #900 Build fails with clang 23: -Werror=unused-but-set-variable now includes
+    -Wunused-but-set-global (Matthias Clasen)
+  - #901 (AISLE-2026-0117-00021) Unvalidated attribute byte ranges can drive
+    out-of-bounds log attribute writes (Matthias Clasen)
+  - #902 (AISLE-2026-0117-00017) Letter-spacing attributes can overflow the
+    fixed HarfBuzz feature buffer during shaping (Matthias Clasen)
+  - #904 Text drawn with a foreground-alpha attribute through PangoCairo in a
+    GtkDrawingArea makes GtkLabels in other windows render blank (Matthias
+    Clasen)
+  - #906 PangoRenderComponent has same bit used twice
+  - #907 pango_parse_stretch() reads uninitialised width when parsing fails
+  - !919 Update expected test results
+  - !921 Don't build fribidi docs in ci
+  - !922 Stop using G_GNUC_CONST in _get_type functions
+  - !924 layout: Use romn baseline horizontally
+  - !925 Pin subprojects
+  - !926 build: Pull in fontconfig dep fixes
+  - !930 attributes: Describe AttrIterator copy and free functions
+  - !932 More alpha trouble
+  - !933 layout: avoid repeated work when wrapping large layouts
+  - !937 Allow shaping parts of large paragraphs
+  - !941 tests: skip some macos fontmap tests
+  - !942 build: add PANGO_UNAVAILABLE_ENUMERATOR
+  - !943 win32: fix font matching and caching failures
+  - !944 tests: Fix a -Wstring-concatenation warning in test_wrapping_reuse
+  - !945 pangowin32: Fix IDWriteFont leaks
+  - !947 coretext: fix incompatible pointer type error with clang
+  - !951 Silence a compiler warning
+  - !953 Fix up version macros
+  - !954 Add ink skip support for underlines and overlines
+
 Overview of changes in 1.58.2, 05-08-2026
 =========================================
 
