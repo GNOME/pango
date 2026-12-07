@@ -667,12 +667,15 @@ itemize_state_add_character (ItemizeState *state,
       if (!state->item->analysis.font && font)
         {
           /* Spaces (and other consider_as_space chars) deferred font
-           * selection. If the following character needs a fallback font,
-           * keep those spaces on the base font instead of inheriting the
-           * fallback — otherwise ASCII spaces pick up CJK/proportional
-           * metrics and break monospace indentation (e.g. in Pluma).
+           * selection. If the following character needs a fallback font
+           * that provides its own space glyph, keep those spaces on the
+           * base font instead — otherwise ASCII spaces pick up
+           * CJK/proportional metrics and break monospace indentation.
+           *
+           * If the fallback has no space glyph, stay with it so HarfBuzz
+           * can synthesize spaces (see tests/layouts/no-space.layout).
            */
-          if (font_position > 0)
+          if (font_position > 0 && pango_font_has_char (font, ' '))
             {
               PangoFont *base = get_base_font (state);
 
@@ -697,17 +700,20 @@ itemize_state_add_character (ItemizeState *state,
       else if (state->item->analysis.font && !font)
         {
           /* Spaces deferred font selection after a real glyph. If the
-           * previous run used a fallback font, prefer the base font for
-           * SPACE_SEPARATOR characters so U+0020 keeps the primary
-           * (usually monospace) metrics between CJK/emoji fallback runs.
-           * Variation selectors and other consider_as_space chars still
-           * inherit the previous font.
+           * previous run used a fallback that has its own space glyph,
+           * prefer the base font for SPACE_SEPARATOR so U+0020 keeps
+           * primary (usually monospace) metrics between CJK runs.
+           *
+           * Fonts without a space glyph keep inheriting so HarfBuzz can
+           * synthesize spaces. Variation selectors and other
+           * consider_as_space chars still inherit the previous font.
            */
           gunichar wc = g_utf8_get_char (pos);
 
           if (is_space &&
               state->font_position > 0 &&
-              g_unichar_type (wc) == G_UNICODE_SPACE_SEPARATOR)
+              g_unichar_type (wc) == G_UNICODE_SPACE_SEPARATOR &&
+              pango_font_has_char (state->item->analysis.font, wc))
             {
               PangoFont *base = get_base_font (state);
 
