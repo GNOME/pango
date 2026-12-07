@@ -334,6 +334,7 @@ struct _ItemizeState
 
   const char *first_space; /* first of a sequence of spaces we've seen */
   int font_position; /* position of the current font in the fontset */
+  gboolean last_was_wide; /* last non-space char was East-Asian wide */
 };
 
 static void
@@ -564,6 +565,7 @@ itemize_state_init (ItemizeState               *state,
   state->base_font = NULL;
   state->first_space = NULL;
   state->font_position = 0xffff;
+  state->last_was_wide = FALSE;
 }
 
 static gboolean
@@ -643,33 +645,6 @@ itemize_state_fill_font (ItemizeState *state,
 
 static PangoFont * get_base_font (ItemizeState *state);
 
-/* Prefer remapping spaces onto the base font only for monospace
- * contexts (editors/terminals). Proportional metrics tests (and
- * approximate_char_width via sample strings) must keep the historical
- * fallback-inheritance behavior.
- */
-static gboolean
-base_font_is_monospace (ItemizeState *state)
-{
-  PangoFont *base;
-  PangoFontFace *face;
-  PangoFontFamily *family;
-
-  base = get_base_font (state);
-  if (!base)
-    return FALSE;
-
-  face = pango_font_get_face (base);
-  if (!face)
-    return FALSE;
-
-  family = pango_font_face_get_family (face);
-  if (!family)
-    return FALSE;
-
-  return pango_font_family_is_monospace (family);
-}
-
 static void
 itemize_state_add_character (ItemizeState *state,
                              PangoFont    *font,
@@ -680,6 +655,7 @@ itemize_state_add_character (ItemizeState *state,
 {
   const char *first_space = state->first_space;
   int n_spaces = 0;
+  gunichar wc = g_utf8_get_char (pos);
 
   if (is_space)
     {
@@ -687,23 +663,27 @@ itemize_state_add_character (ItemizeState *state,
         state->first_space = pos;
     }
   else
-    state->first_space = NULL;
+    {
+      state->first_space = NULL;
+      state->last_was_wide = g_unichar_iswide (wc);
+    }
 
   if (state->item)
     {
       if (!state->item->analysis.font && font)
         {
           /* Spaces (and other consider_as_space chars) deferred font
-           * selection. In monospace contexts, if the following character
+           * selection. If the following character is East-Asian wide and
            * needs a fallback that provides its own space glyph, keep
            * those spaces on the base font — otherwise ASCII spaces pick
-           * up CJK/proportional metrics and break indentation.
+           * up CJK/proportional metrics and break monospace indentation.
            *
-           * If the fallback has no space glyph, stay with it so HarfBuzz
-           * can synthesize spaces (see tests/layouts/no-space.layout).
+           * Limit to wide (CJK-style) neighbours so Latin sample-string
+           * metrics (test-font-data Boxes) and icon-font HarfBuzz space
+           * synthesis (no-space.layout) keep their historical behaviour.
            */
           if (font_position > 0 &&
-              base_font_is_monospace (state) &&
+              g_unichar_iswide (wc) &&
               pango_font_has_char (font, ' '))
             {
               PangoFont *base = get_base_font (state);
@@ -728,22 +708,14 @@ itemize_state_add_character (ItemizeState *state,
         }
       else if (state->item->analysis.font && !font)
         {
-          /* Spaces deferred font selection after a real glyph. In
-           * monospace contexts, if the previous run used a fallback that
-           * has its own space glyph, prefer the base font for
-           * SPACE_SEPARATOR so U+0020 keeps monospace metrics between
-           * CJK runs.
-           *
-           * Fonts without a space glyph keep inheriting so HarfBuzz can
-           * synthesize spaces. Variation selectors and other
-           * consider_as_space chars still inherit the previous font.
+          /* Spaces after a wide fallback run: prefer the base font for
+           * SPACE_SEPARATOR when that fallback ships its own (often
+           * narrow) space glyph.
            */
-          gunichar wc = g_utf8_get_char (pos);
-
           if (is_space &&
               state->font_position > 0 &&
+              state->last_was_wide &&
               g_unichar_type (wc) == G_UNICODE_SPACE_SEPARATOR &&
-              base_font_is_monospace (state) &&
               pango_font_has_char (state->item->analysis.font, wc))
             {
               PangoFont *base = get_base_font (state);
