@@ -643,6 +643,33 @@ itemize_state_fill_font (ItemizeState *state,
 
 static PangoFont * get_base_font (ItemizeState *state);
 
+/* Prefer remapping spaces onto the base font only for monospace
+ * contexts (editors/terminals). Proportional metrics tests (and
+ * approximate_char_width via sample strings) must keep the historical
+ * fallback-inheritance behavior.
+ */
+static gboolean
+base_font_is_monospace (ItemizeState *state)
+{
+  PangoFont *base;
+  PangoFontFace *face;
+  PangoFontFamily *family;
+
+  base = get_base_font (state);
+  if (!base)
+    return FALSE;
+
+  face = pango_font_get_face (base);
+  if (!face)
+    return FALSE;
+
+  family = pango_font_face_get_family (face);
+  if (!family)
+    return FALSE;
+
+  return pango_font_family_is_monospace (family);
+}
+
 static void
 itemize_state_add_character (ItemizeState *state,
                              PangoFont    *font,
@@ -667,15 +694,17 @@ itemize_state_add_character (ItemizeState *state,
       if (!state->item->analysis.font && font)
         {
           /* Spaces (and other consider_as_space chars) deferred font
-           * selection. If the following character needs a fallback font
-           * that provides its own space glyph, keep those spaces on the
-           * base font instead — otherwise ASCII spaces pick up
-           * CJK/proportional metrics and break monospace indentation.
+           * selection. In monospace contexts, if the following character
+           * needs a fallback that provides its own space glyph, keep
+           * those spaces on the base font — otherwise ASCII spaces pick
+           * up CJK/proportional metrics and break indentation.
            *
            * If the fallback has no space glyph, stay with it so HarfBuzz
            * can synthesize spaces (see tests/layouts/no-space.layout).
            */
-          if (font_position > 0 && pango_font_has_char (font, ' '))
+          if (font_position > 0 &&
+              base_font_is_monospace (state) &&
+              pango_font_has_char (font, ' '))
             {
               PangoFont *base = get_base_font (state);
 
@@ -699,10 +728,11 @@ itemize_state_add_character (ItemizeState *state,
         }
       else if (state->item->analysis.font && !font)
         {
-          /* Spaces deferred font selection after a real glyph. If the
-           * previous run used a fallback that has its own space glyph,
-           * prefer the base font for SPACE_SEPARATOR so U+0020 keeps
-           * primary (usually monospace) metrics between CJK runs.
+          /* Spaces deferred font selection after a real glyph. In
+           * monospace contexts, if the previous run used a fallback that
+           * has its own space glyph, prefer the base font for
+           * SPACE_SEPARATOR so U+0020 keeps monospace metrics between
+           * CJK runs.
            *
            * Fonts without a space glyph keep inheriting so HarfBuzz can
            * synthesize spaces. Variation selectors and other
@@ -713,6 +743,7 @@ itemize_state_add_character (ItemizeState *state,
           if (is_space &&
               state->font_position > 0 &&
               g_unichar_type (wc) == G_UNICODE_SPACE_SEPARATOR &&
+              base_font_is_monospace (state) &&
               pango_font_has_char (state->item->analysis.font, wc))
             {
               PangoFont *base = get_base_font (state);
