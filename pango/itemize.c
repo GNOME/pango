@@ -696,8 +696,38 @@ itemize_state_add_character (ItemizeState *state,
         }
       else if (state->item->analysis.font && !font)
         {
-          font = state->item->analysis.font;
-          font_position = state->font_position;
+          /* Spaces deferred font selection after a real glyph. If the
+           * previous run used a fallback font, prefer the base font for
+           * SPACE_SEPARATOR characters so U+0020 keeps the primary
+           * (usually monospace) metrics between CJK/emoji fallback runs.
+           * Variation selectors and other consider_as_space chars still
+           * inherit the previous font.
+           */
+          gunichar wc = g_utf8_get_char (pos);
+
+          if (is_space &&
+              state->font_position > 0 &&
+              g_unichar_type (wc) == G_UNICODE_SPACE_SEPARATOR)
+            {
+              PangoFont *base = get_base_font (state);
+
+              if (base && base != state->item->analysis.font)
+                {
+                  font = base;
+                  font_position = 0;
+                  /* Fall through: fonts differ → claw spaces onto base. */
+                }
+              else
+                {
+                  font = state->item->analysis.font;
+                  font_position = state->font_position;
+                }
+            }
+          else
+            {
+              font = state->item->analysis.font;
+              font_position = state->font_position;
+            }
         }
 
       if (!force_break &&
