@@ -1,4 +1,4 @@
-FROM fedora:42
+FROM fedora:45
 
 RUN dnf -y install \
     abattis-cantarell-fonts \
@@ -42,7 +42,7 @@ RUN dnf -y install \
     python3-packaging \
     python3-pip \
     python3-pygments \
-    python3-toml \
+    python3-tomli \
     python3-typogrify \
     python3-wheel \
     redhat-rpm-config \
