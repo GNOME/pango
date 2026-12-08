@@ -295,6 +295,7 @@ endif
 # require fontconfig.
 fontconfig_option = fontconfig_required ? true : fontconfig_option
 fontconfig_dep = dependency('fontconfig', version: fontconfig_req,
+                            fallback: 'fontconfig',
                             required: fontconfig_option)
 
 if fontconfig_dep.found()
