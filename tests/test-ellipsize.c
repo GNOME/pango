@@ -109,7 +109,7 @@ test_ellipsize_fully (void)
 
   pango_layout_set_text (layout, "ellipsized", -1);
 
-  pango_layout_set_width (layout, 10 * PANGO_SCALE);
+  pango_layout_set_width (layout, 8 * PANGO_SCALE);
   pango_layout_set_ellipsize (layout, PANGO_ELLIPSIZE_END);
 
   pango_layout_get_extents (layout, &ink2, &logical2);

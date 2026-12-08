@@ -218,7 +218,7 @@ gi_req         = '>= 1.83.2'
 fribidi_req    = '>= 1.0.6'
 libthai_req    = '>= 0.1.9'
 harfbuzz_req   = '>= 11.0.0'
-fontconfig_req = '>= 2.17.0'
+fontconfig_req = '>= 2.19.0'
 xft_req        = '>= 2.0.0'
 cairo_req      = '>= 1.18.0'
 
@@ -295,6 +295,7 @@ endif
 # require fontconfig.
 fontconfig_option = fontconfig_required ? true : fontconfig_option
 fontconfig_dep = dependency('fontconfig', version: fontconfig_req,
+                            fallback: 'fontconfig',
                             required: fontconfig_option)
 
 if fontconfig_dep.found()
