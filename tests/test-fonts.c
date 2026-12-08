@@ -217,6 +217,7 @@ main (int argc, char *argv[])
     }
 
   g_test_init (&argc, &argv, NULL);
+  g_test_set_nonfatal_assertions ();
 
   if (!opt_fonts)
     opt_fonts = g_test_build_filename (G_TEST_DIST, "fonts", NULL);
