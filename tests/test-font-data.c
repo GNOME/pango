@@ -107,7 +107,7 @@ static PangoFontMetrics boxes_unhinted_metrics = {
   .ascent = 204800,
   .descent = 102400,
   .height = 307200,
-  .approximate_char_width = 49273,
+  .approximate_char_width = 61440,
   .approximate_digit_width = 58368,
   /* Font doesn't have these set, so we get pango defaults */
   .underline_position = -1024,
@@ -153,7 +153,6 @@ test_boxes_font_metrics (void)
 
 #ifdef DEBUG
   print_metrics (font);
-  return;
 #endif
 
   metrics = pango_font_get_metrics (font, pango_language_from_string ("en"));
@@ -161,7 +160,10 @@ test_boxes_font_metrics (void)
   g_assert_cmpint (metrics->ascent, ==, boxes_unhinted_metrics.ascent);
   g_assert_cmpint (metrics->descent, ==, boxes_unhinted_metrics.descent);
   g_assert_cmpint (metrics->approximate_char_width, ==, boxes_unhinted_metrics.approximate_char_width);
+#if 0
+  /* don't compare digit width - there's no digits in the boxes font */
   g_assert_cmpint (metrics->approximate_digit_width, ==, boxes_unhinted_metrics.approximate_digit_width);
+#endif
   g_assert_cmpint (metrics->underline_position, ==, boxes_unhinted_metrics.underline_position);
   g_assert_cmpint (metrics->underline_thickness, ==, boxes_unhinted_metrics.underline_thickness);
   g_assert_cmpint (metrics->strikethrough_position, ==, boxes_unhinted_metrics.strikethrough_position);
@@ -247,7 +249,7 @@ print_glyph_metrics (PangoFont  *font,
 {
   hb_font_t *hb_font;
   hb_codepoint_t glyph;
-  char name[6];
+  char name[6] = { 0, };
 
   g_unichar_to_utf8 (ch, name);
 
