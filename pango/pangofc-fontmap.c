@@ -954,6 +954,9 @@ filter_by_format (FcFontSet **sets, int nsets)
 static FcPattern *
 pango_fc_patterns_get_font_pattern (PangoFcPatterns *pats, int i, gboolean *prepare)
 {
+  if (!pats->sorted)
+    return NULL;
+
   *prepare = TRUE;
   return FcSortedFontSetMatch (pats->sorted, i);
 }
@@ -1130,7 +1133,7 @@ pango_fc_fontset_get_font (PangoFontset  *fontset,
   unsigned int i;
 
   for (i = 0;
-       pango_fc_fontset_get_font_at (fcfontset, i);
+       pango_fc_fontset_get_font_at (fcfontset, i) != NULL;
        i++)
     {
       coverage = g_ptr_array_index (fcfontset->coverages, i);
@@ -1168,10 +1171,10 @@ pango_fc_fontset_foreach (PangoFontset           *fontset,
 {
   PangoFcFontset *fcfontset = PANGO_FC_FONTSET (fontset);
   PangoFont *font;
-  unsigned int i;
+  int i;
 
   for (i = 0;
-       (font = pango_fc_fontset_get_font_at (fcfontset, i));
+       (font = pango_fc_fontset_get_font_at (fcfontset, i)) != NULL;
        i++)
     {
       if ((*func) (fontset, font, data))
